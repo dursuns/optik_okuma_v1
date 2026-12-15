@@ -1,0 +1,40 @@
+name: Android APK Derleme
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch: # GitHub arayüzünden manuel tetikleme sağlar
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Proje kodlarını çeker
+      - name: Kodu İndir (Checkout)
+        uses: actions/checkout@v4
+
+      # 2. Java ortamını kurar (Projenize göre 17 veya 21 yapabilirsiniz)
+      - name: JDK 17 Kurulumu
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      # 3. Gradle dosyasına çalıştırma izni verir
+      - name: Gradle İzni Ver
+        run: chmod +x gradlew
+
+      # 4. Debug APK dosyasını derler
+      - name: APK Derle
+        run: ./gradlew assembleDebug
+
+      # 5. Oluşan APK'yı indirilebilir artifact olarak kaydeder
+      - name: APK Dosyasını Yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
